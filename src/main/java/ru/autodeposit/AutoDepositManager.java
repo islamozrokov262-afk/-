@@ -4,7 +4,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
@@ -38,6 +37,11 @@ public class AutoDepositManager {
     private int depositDelay = 0;
     private int idleCooldown = 0;
 
+    // Вызывается КАЖДЫЙ тик миксином, независимо от isActive()
+    public void tickCooldown() {
+        if (idleCooldown > 0) idleCooldown--;
+    }
+
     public boolean isActive() {
         if (!enabled) return false;
         if (state != State.IDLE) return true;
@@ -48,8 +52,6 @@ public class AutoDepositManager {
     public Vec3d tick() {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.world == null) return null;
-
-        if (idleCooldown > 0) { idleCooldown--; return null; }
 
         switch (state) {
             case IDLE:
@@ -67,7 +69,9 @@ public class AutoDepositManager {
                     return null;
                 }
                 Vec3d center = Vec3d.ofCenter(startPos);
-                chests.sort((a, b) -> Double.compare(center.squaredDistanceTo(Vec3d.ofCenter(a)), center.squaredDistanceTo(Vec3d.ofCenter(b))));
+                chests.sort((a, b) -> Double.compare(
+                        center.squaredDistanceTo(Vec3d.ofCenter(a)),
+                        center.squaredDistanceTo(Vec3d.ofCenter(b))));
                 chestIndex = 0;
                 timer = 0;
                 mc.player.sendMessage(Text.literal("§a[AutoDeposit] Найдено сундуков: " + chests.size()), true);
@@ -174,12 +178,17 @@ public class AutoDepositManager {
 
             case GO_BACK: {
                 timer++;
-                if (startPos == null) { state = State.IDLE; return null; }
+                if (startPos == null) {
+                    state = State.IDLE;
+                    idleCooldown = 100;
+                    return null;
+                }
                 Vec3d startVec = Vec3d.ofCenter(startPos);
                 if (mc.player.getBlockPos().getSquaredDistance(startPos) < 4 || timer > 300) {
                     state = State.IDLE;
                     startPos = null;
                     chests.clear();
+                    chestIndex = 0;
                     idleCooldown = 100;
                     mc.player.sendMessage(Text.literal("§a[AutoDeposit] Вернулся, продолжаю фарм"), true);
                     return null;
