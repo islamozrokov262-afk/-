@@ -17,6 +17,9 @@ public abstract class AutoFarmMixin {
 
     @Inject(method = "onTick", at = @At("HEAD"), cancellable = true, remap = false)
     private void autodeposit$onTick(TickEvent event, CallbackInfo ci) {
+        // ВСЕГДА уменьшаем кулдаун, даже когда isActive() == false
+        AutoDepositManager.INSTANCE.tickCooldown();
+
         if (AutoDepositManager.INSTANCE.isActive()) {
             this.walkTarget = AutoDepositManager.INSTANCE.tick();
             ci.cancel();
