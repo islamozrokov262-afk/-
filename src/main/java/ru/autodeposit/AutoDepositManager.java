@@ -4,7 +4,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.util.math.MathHelper;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Text;
@@ -12,7 +11,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
@@ -27,7 +26,7 @@ public class AutoDepositManager {
     private State state = State.IDLE;
 
     private boolean enabled = true;
-    private BlockPos chestCenter = null;      // центр области поиска (через /autodeposit setchest)
+    private BlockPos chestCenter = null;
     private int radius = 4;
     private final Set<Integer> favSlots = new HashSet<>();
 
@@ -46,7 +45,6 @@ public class AutoDepositManager {
         return isInvFull();
     }
 
-    // Возвращает цель ходьбы (walkTarget) или null
     public Vec3d tick() {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.world == null) return null;
@@ -89,7 +87,7 @@ public class AutoDepositManager {
                 if (distSq < 20.0 || timer > 400) {
                     timer = 0;
                     state = State.OPENING;
-                    return null; // стоим, сейчас будем открывать
+                    return null;
                 }
                 return target;
             }
@@ -105,7 +103,6 @@ public class AutoDepositManager {
                 }
                 timer++;
                 if (timer == 10) {
-                    // клик по сундуку
                     if (mc.crosshairTarget instanceof BlockHitResult bhr
                             && bhr.getBlockPos().equals(cpos)) {
                         mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, bhr);
@@ -130,7 +127,6 @@ public class AutoDepositManager {
                     nextChest(mc);
                     return null;
                 }
-                // Проверка на полный сундук
                 boolean chestFull = true;
                 for (int i = 0; i < chestSize; i++) {
                     if (screen.getScreenHandler().slots.get(i).getStack().isEmpty()) {
@@ -256,8 +252,6 @@ public class AutoDepositManager {
         mc.player.setYaw(MathHelper.lerp(0.4f, mc.player.getYaw(), yaw));
         mc.player.setPitch(MathHelper.lerp(0.4f, mc.player.getPitch(), pitch));
     }
-
-    // ---------- Команды ----------
 
     public void setChestFromLook() {
         MinecraftClient mc = MinecraftClient.getInstance();
