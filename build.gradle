@@ -19,7 +19,7 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
     // Delta — только для компиляции (в рантайме она уже стоит в mods/)
-    modCompileOnly files("libs/delta-client-1.0.0 (1).jar")
+    modCompileOnly files("libs/delta-client.jar")
 }
 
 loom {
