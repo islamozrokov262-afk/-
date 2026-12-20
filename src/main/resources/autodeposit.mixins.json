@@ -3,7 +3,8 @@
   "package": "ru.autodeposit.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "AutoFarmMixin"
+    "AutoFarmMixin",
+    "AutoToolMixin"
   ],
   "injectors": {
     "defaultRequire": 1
