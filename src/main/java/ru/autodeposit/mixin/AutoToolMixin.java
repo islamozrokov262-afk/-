@@ -6,11 +6,15 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.SwordItem;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryEntry;
 import net.minecraft.util.math.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -65,7 +69,6 @@ public abstract class AutoToolMixin {
         } else if (this.autodeposit$savedSlot != -1
                 && this.cachedMature.isEmpty()
                 && this.cachedPlantable.isEmpty()) {
-            // Целей для сбора и посева нет — возвращаем исходный слот
             if (mc.player.getInventory().selectedSlot == this.autodeposit$lastToolSlot) {
                 mc.player.getInventory().selectedSlot = this.autodeposit$savedSlot;
             }
@@ -74,11 +77,6 @@ public abstract class AutoToolMixin {
         }
     }
 
-    /**
-     * Ищет лучший инструмент данного класса в хотбаре.
-     * Приоритет — по уровню Удачи (Fortune). Если Удачи нет ни у одного,
-     * вернёт первый попавшийся инструмент этого класса.
-     */
     private int autodeposit$findTool(ClientPlayerEntity player, Class<?> toolClass) {
         int bestSlot = -1;
         int bestFortune = -1;
@@ -86,7 +84,7 @@ public abstract class AutoToolMixin {
         for (int i = 0; i < 9; i++) {
             ItemStack stack = player.getInventory().getStack(i);
             if (toolClass.isInstance(stack.getItem())) {
-                int fortune = EnchantmentHelper.getLevel(Enchantments.FORTUNE, stack);
+                int fortune = autodeposit$getFortuneLevel(stack);
                 if (fortune > bestFortune) {
                     bestFortune = fortune;
                     bestSlot = i;
@@ -94,5 +92,13 @@ public abstract class AutoToolMixin {
             }
         }
         return bestSlot;
+    }
+
+    private int autodeposit$getFortuneLevel(ItemStack stack) {
+        RegistryEntry<Enchantment> fortuneEntry = Registries.ENCHANTMENT
+                .getEntry(Enchantments.FORTUNE)
+                .orElse(null);
+        if (fortuneEntry == null) return 0;
+        return EnchantmentHelper.getLevel(fortuneEntry, stack);
     }
 }
